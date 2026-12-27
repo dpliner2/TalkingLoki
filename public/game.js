@@ -36,7 +36,7 @@
   async function say(text, id) {
     scene.dataset.state = 'thinking';
     try {
-      const finished = await LokiVoice.speak(text, voice.value, () => { scene.dataset.state = 'talking'; show(text); }, () => show('Hang on, warming up my voice...'));
+      const finished = await LokiVoice.speak(text, voice.value, () => { scene.dataset.state = 'talking'; show(text); }, show);
       if (finished) show(text, 1800);
     } catch (err) {
       if (id === action) show(err.message, 5000);

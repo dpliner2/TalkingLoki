@@ -14,22 +14,44 @@ const LokiVoice = (() => {
   // Speech is made in the page by speech/worker.js, so nothing typed is sent anywhere.
   const script = new URL('speech/worker.js', document.currentScript.src);
   const OFFLINE = "My voice didn't load. Check your connection and try again.";
-  const UNABLE = "My voice won't start in this browser. Try updating it.";
-  let worker, loaded = false, listener = null, requests = 0;
+  const UNABLE = "My voice won't start on this device.";
+  const PATIENCE = 45000; // ms without a word from the worker before giving up on it
+  let worker, loaded = false, listener = null, requests = 0, percent = 0, watchdog;
+  let watch = () => {};
+  const warming = () => percent < 100 ? `Hang on, warming up my voice... ${percent}%` : 'Almost ready...';
   function startWorker() {
     if (worker) return;
     worker = new Worker(script, { type: 'module' });
+    percent = 0;
     const fail = err => {
       console.error('Speech failed to load:', err);
+      clearTimeout(watchdog);
       worker.terminate();
       worker = undefined; // start afresh next time
       loaded = false;
-      listener?.({ error: err, message: /fetch|load|network|: \d{3}/i.test(err) ? OFFLINE : UNABLE });
+      listener?.({ error: err, message: /fetch|load|network|kitten|: \d{3}/i.test(err) ? OFFLINE : `${UNABLE} (${String(err).slice(0, 80)})` });
     };
+    // Phones can quietly kill or freeze a worker, which looks the same as it being slow.
+    watch = () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (loaded && !listener) return; // he was interrupted, so there's nothing to wait for
+        fail(loaded ? 'stuck speaking' : percent < 100 ? 'stuck downloading' : 'stuck starting');
+      }, PATIENCE);
+    };
+    watch();
     worker.onerror = event => fail(event.message);
     worker.onmessage = ({ data }) => {
-      if (data.ready) loaded = true;
-      else if (data.failed) fail(data.failed);
+      if (data.ready || (data.id === requests && (data.done || data.error))) clearTimeout(watchdog);
+      else watch();
+      if (data.ready) {
+        loaded = true;
+        listener?.({ status: 'Let me think...' });
+        if (listener) watch();
+      } else if ('percent' in data) {
+        percent = data.percent;
+        listener?.({ status: warming() });
+      } else if (data.failed) fail(data.failed);
       else if (data.id === requests) listener?.(data);
     };
   }
@@ -96,14 +118,15 @@ const LokiVoice = (() => {
     await unlock();
     if (mine !== turn) return false;
     startWorker();
-    if (!loaded) onLoading();
+    if (!loaded) onLoading(warming());
 
     const chain = effects(p);
     let nextAt = 0, waiting = 0, made = false;
     try {
       return await new Promise((resolve, reject) => {
         const check = () => { if (made && !waiting) resolve(true); };
-        listener = ({ audio, rate, done, error, message, stopped }) => {
+        listener = ({ audio, rate, done, error, message, stopped, status }) => {
+          if (status) return nextAt || onLoading(status);
           if (stopped) return resolve(false);
           if (error) return reject(new Error(message ?? 'I lost my voice. Try again.'));
           if (done) {
@@ -125,6 +148,7 @@ const LokiVoice = (() => {
           source.onended = () => { waiting--; check(); };
         };
         worker.postMessage({ id: ++requests, text: text.replace(/[\[\]<>_]/g, ' '), voice: { mix: p.mix, speed: p.speed } });
+        watch();
       });
     } finally {
       chain.end();

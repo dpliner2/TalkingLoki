@@ -19,10 +19,27 @@ async function get(file, as) {
   return res[as]();
 }
 
+// The model is most of the download, so its progress stands for the whole.
+const MODEL_BYTES = 17364795;
+async function getModel() {
+  const res = await fetch(here('kitten.onnx'));
+  if (!res.ok) throw new Error(`kitten.onnx: ${res.status}`);
+  const model = new Uint8Array(MODEL_BYTES), reader = res.body.getReader();
+  let size = 0, shown = -1;
+  for (let part; !(part = await reader.read()).done; size += part.value.length) {
+    model.set(part.value, size);
+    const percent = Math.floor(size / MODEL_BYTES * 100);
+    if (percent > shown) postMessage({ percent: shown = percent });
+  }
+  if (size !== MODEL_BYTES) throw new Error('kitten.onnx: download was cut short');
+  postMessage({ percent: 100 });
+  return model;
+}
+
 ort.env.wasm.numThreads = 1; // more threads need special headers most web hosts don't send
-ort.env.wasm.wasmPaths = { mjs: here('ort-loader.js'), wasm: here('ort.wasm') };
+ort.env.wasm.wasmPaths = { 'ort-wasm-simd.wasm': here('ort.wasm') };
 const ready = Promise.all([
-  get('kitten.onnx', 'arrayBuffer').then(model => ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] })),
+  getModel().then(model => ort.InferenceSession.create(model, { executionProviders: ['wasm'] })),
   get('voices.bin', 'arrayBuffer').then(data => new Float32Array(data)),
   get('vocab.json', 'json'),
   startEspeak({ locateFile: file => here(`espeak/${file}`) }).then(module => {
