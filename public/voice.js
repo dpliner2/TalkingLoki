@@ -1,15 +1,50 @@
 // Turns text into Loki's voice and reports how loud he is, for the lip sync.
 const LokiVoice = (() => {
-  // pitch: playback speed (lower is deeper). growl: how much the loudness flutters.
+  // voice, tone, speed and range go to the speech engine; the rest shape its sound.
+  // pitch: playback speed (lower is deeper and bigger). growl: how much the loudness flutters.
   const PRESETS = {
-    classic: { pitch: .88, bass: 4, grit: 1.1, growl: .04 },
-    gent: { pitch: .84, bass: 3, grit: .8, growl: .02 },
-    growly: { pitch: .9, bass: 5, grit: 1.8, growl: .1 },
-    grandpa: { pitch: .92, bass: 3, grit: 1, growl: .04 },
-    goodboy: { pitch: .98, bass: 3, grit: .8, growl: .02 },
+    classic: { voice: 'en-us+m3', tone: 25, speed: 170, range: 45, pitch: .88, bass: 4, grit: 1.1, growl: .04 },
+    gent: { voice: 'en-gb-x-rp+m1', tone: 58, speed: 180, range: 60, pitch: .9, bass: 3, grit: .8, growl: .02 },
+    growly: { voice: 'en-us+Storm', tone: 45, speed: 165, range: 45, pitch: .88, bass: 5, grit: 1.8, growl: .1 },
+    grandpa: { voice: 'en-us+grandpa', tone: 35, speed: 165, range: 50, pitch: .92, bass: 3, grit: 1, growl: .04 },
+    goodboy: { voice: 'en-us+Reed', tone: 45, speed: 170, range: 60, pitch: .96, bass: 3, grit: .8, growl: .02 },
   };
+  const FOLDER = new URL('espeak/', document.currentScript.src);
+
+  // The speech engine (eSpeak NG) runs in the page, so nothing typed is sent anywhere.
+  let engine;
+  function loadEngine() {
+    engine ??= import(new URL('espeak-ng.js', FOLDER))
+      .then(({ default: start }) => start({ locateFile: file => new URL(file, FOLDER).href }))
+      .then(espeak => new espeak.eSpeakNGWorker());
+    engine.catch(() => { engine = undefined; }); // try again next time
+    return engine;
+  }
+  async function synthesize(text, p) {
+    let worker;
+    try {
+      worker = await loadEngine();
+    } catch (err) {
+      console.error(err);
+      throw new Error("My voice didn't load. Check your connection and try again.");
+    }
+    worker.set_voice(p.voice);
+    worker.set_pitch(p.tone);
+    worker.set_rate(p.speed);
+    worker.set_range(p.range);
+    const parts = [];
+    // Brackets are dropped because the engine can read them as commands.
+    worker.synthesize(text.replace(/[\[\]<>]/g, ' '), audio => { if (audio?.length) parts.push(audio); });
+    const length = parts.reduce((sum, part) => sum + part.length, 0);
+    if (!parts.some(part => part.some(value => Math.abs(value) > 300))) throw new Error("I can't say that one. Try some words.");
+    const buffer = ctx.createBuffer(1, length, worker.get_samplerate()), samples = buffer.getChannelData(0);
+    let i = 0;
+    for (const part of parts) for (const value of part) samples[i++] = value / 32768;
+    return buffer;
+  }
+
   let muted = false;
-  let ctx, master, analyser, samples, current = null, request = null, turn = 0;
+  let ctx, master, analyser, samples, current = null, turn = 0;
 
   function unlock() { // browsers only allow sound after a click or key press
     ctx ??= new AudioContext();
@@ -35,8 +70,6 @@ const LokiVoice = (() => {
 
   function stop() {
     turn++;
-    request?.abort();
-    request = null;
     current?.stop();
     current = null;
   }
@@ -45,16 +78,13 @@ const LokiVoice = (() => {
   async function speak(text, voice, onStart = () => {}) {
     stop();
     const mine = turn, p = PRESETS[voice];
-    request = new AbortController();
     try {
       await unlock();
-      const res = await fetch('/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }), signal: request.signal });
-      if (!res.ok) throw new Error((await res.json()).error);
-      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      const buffer = await synthesize(text, p);
       if (mine !== turn) return false;
 
       const source = node('BufferSource', { buffer, playbackRate: p.pitch });
-      // The Mac voices differ in loudness, so bring them all to the same peak.
+      // The voices differ in loudness, so bring them all to the same peak.
       const peak = buffer.getChannelData(0).reduce((max, s) => Math.max(max, Math.abs(s)), 0);
       const trim = node('Gain', { gain: Math.min(6, .8 / (peak || 1)) });
       source.connect(trim);
@@ -82,7 +112,6 @@ const LokiVoice = (() => {
       return true;
     } catch (err) {
       if (mine !== turn) return false;
-      if (err instanceof TypeError) throw new Error("Can't reach Loki. Is his server window still open?");
       throw err;
     }
   }
@@ -140,5 +169,6 @@ const LokiVoice = (() => {
     if (master) master.gain.value = on ? 0 : 1;
   }
 
+  loadEngine().catch(() => {}); // start early so his first words come quickly
   return { speak, stop, level, squeak, ring, crunch, fart, ready, mute, unlock };
 })();
