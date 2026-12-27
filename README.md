@@ -14,7 +14,7 @@ Type a line and Loki says it. His voice is made inside the page, so nothing you 
 Leave him alone for a few seconds and he finds something to do: fart, get grumpy and lie down, beg for a burger, tilt his head or lick the air.
 
 **Tweak it**
-- Voices: `PRESETS` in `public/voice.js`. Lower `pitch` or `tone` is deeper, lower `speed` is slower, and higher `growl` or `grit` is rougher and less clear.
+- Voices: `PRESETS` in `public/voice.js`. Lower `speed` is slower, lower `pitch` is deeper and slower, and higher `growl` or `grit` is rougher and less clear.
 - What he says: `POKES`, `PHONE`, `SCRATCH`, `YUM` and `ACTS` in `public/game.js`.
 
-**Credits:** speech by [eSpeak NG](https://github.com/espeak-ng/espeak-ng), under the GNU GPL v3. See `public/espeak`.
+**Credits:** speech by KittenTTS, ONNX Runtime and eSpeak NG (GNU GPL v3). See `public/speech`.

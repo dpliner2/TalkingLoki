@@ -1,50 +1,40 @@
 // Turns text into Loki's voice and reports how loud he is, for the lip sync.
 const LokiVoice = (() => {
-  // voice, tone, speed and range go to the speech engine; the rest shape its sound.
-  // pitch: playback speed (lower is deeper and bigger). growl: how much the loudness flutters.
+  // mix: which of the model's voices to blend, adding up to 1. speed: how fast he talks.
+  // pitch: playback speed (lower is deeper, bigger and slower). growl: how much the loudness flutters.
   const PRESETS = {
-    classic: { voice: 'en-us+m3', tone: 25, speed: 170, range: 45, pitch: .88, bass: 4, grit: 1.1, growl: .04 },
-    gent: { voice: 'en-gb-x-rp+m1', tone: 58, speed: 180, range: 60, pitch: .9, bass: 3, grit: .8, growl: .02 },
-    growly: { voice: 'en-us+Storm', tone: 45, speed: 165, range: 45, pitch: .88, bass: 5, grit: 1.8, growl: .1 },
-    grandpa: { voice: 'en-us+grandpa', tone: 35, speed: 165, range: 50, pitch: .92, bass: 3, grit: 1, growl: .04 },
-    goodboy: { voice: 'en-us+Reed', tone: 45, speed: 170, range: 60, pitch: .96, bass: 3, grit: .8, growl: .02 },
+    classic: { mix: { otis: 1 }, speed: 1.05, pitch: .76, bass: 4, grit: 1.1, growl: .04 },
+    gent: { mix: { vincent: 1 }, speed: 1, pitch: .78, bass: 3, grit: .8, growl: 0 },
+    growly: { mix: { otis: 1 }, speed: 1.2, pitch: .68, bass: 4, grit: 1.8, growl: .12 },
+    grandpa: { mix: { otis: .6, edith: .4 }, speed: 1, pitch: .72, bass: 3, grit: .8, growl: .06 },
+    goodboy: { mix: { danny: 1 }, speed: 1, pitch: .85, bass: 3, grit: .8, growl: 0 },
   };
-  const FOLDER = new URL('espeak/', document.currentScript.src);
+  const GAP = .12; // seconds between sentences
 
-  // The speech engine (eSpeak NG) runs in the page, so nothing typed is sent anywhere.
-  let engine;
-  function loadEngine() {
-    engine ??= import(new URL('espeak-ng.js', FOLDER))
-      .then(({ default: start }) => start({ locateFile: file => new URL(file, FOLDER).href }))
-      .then(espeak => new espeak.eSpeakNGWorker());
-    engine.catch(() => { engine = undefined; }); // try again next time
-    return engine;
-  }
-  async function synthesize(text, p) {
-    let worker;
-    try {
-      worker = await loadEngine();
-    } catch (err) {
-      console.error(err);
-      throw new Error("My voice didn't load. Check your connection and try again.");
-    }
-    worker.set_voice(p.voice);
-    worker.set_pitch(p.tone);
-    worker.set_rate(p.speed);
-    worker.set_range(p.range);
-    const parts = [];
-    // Brackets are dropped because the engine can read them as commands.
-    worker.synthesize(text.replace(/[\[\]<>]/g, ' '), audio => { if (audio?.length) parts.push(audio); });
-    const length = parts.reduce((sum, part) => sum + part.length, 0);
-    if (!parts.some(part => part.some(value => Math.abs(value) > 300))) throw new Error("I can't say that one. Try some words.");
-    const buffer = ctx.createBuffer(1, length, worker.get_samplerate()), samples = buffer.getChannelData(0);
-    let i = 0;
-    for (const part of parts) for (const value of part) samples[i++] = value / 32768;
-    return buffer;
+  // Speech is made in the page by speech/worker.js, so nothing typed is sent anywhere.
+  const script = new URL('speech/worker.js', document.currentScript.src);
+  const BROKEN = "My voice didn't load. Check your connection and try again.";
+  let worker, loaded = false, listener = null, requests = 0;
+  function startWorker() {
+    if (worker) return;
+    worker = new Worker(script, { type: 'module' });
+    const fail = err => {
+      console.error('Speech failed to load:', err);
+      worker.terminate();
+      worker = undefined; // start afresh next time
+      loaded = false;
+      listener?.({ error: BROKEN });
+    };
+    worker.onerror = event => fail(event.message);
+    worker.onmessage = ({ data }) => {
+      if (data.ready) loaded = true;
+      else if (data.failed) fail(data.failed);
+      else if (data.id === requests) listener?.(data);
+    };
   }
 
   let muted = false;
-  let ctx, master, analyser, samples, current = null, turn = 0;
+  let ctx, master, analyser, samples, playing = [], turn = 0;
 
   function unlock() { // browsers only allow sound after a click or key press
     ctx ??= new AudioContext();
@@ -70,54 +60,76 @@ const LokiVoice = (() => {
 
   function stop() {
     turn++;
-    current?.stop();
-    current = null;
+    listener?.({ stopped: true });
+    listener = null;
+    for (const source of playing) source.stop();
+    playing = [];
+  }
+
+  // Everything between the raw voice and the speakers.
+  function effects(p) {
+    const input = node('Gain', { gain: 1 });
+    const growl = node('Gain', { gain: 1 - p.growl });
+    const flutter = node('Oscillator', { type: 'triangle', frequency: 31 });
+    flutter.connect(node('Gain', { gain: p.growl })).connect(growl.gain);
+    flutter.start();
+    input.connect(analyser); // measured before effects so the jaw follows the words
+    input.connect(node('BiquadFilter', { type: 'highpass', frequency: 55 }))
+      .connect(node('BiquadFilter', { type: 'lowshelf', frequency: 190, gain: p.bass }))
+      .connect(node('WaveShaper', { curve: gritCurve(p.grit), oversample: '2x' }))
+      .connect(growl)
+      .connect(node('BiquadFilter', { type: 'peaking', frequency: 2800, Q: .8, gain: 3 }))
+      .connect(node('DynamicsCompressor', { threshold: -20, ratio: 5 }))
+      .connect(node('Gain', { gain: .8 }))
+      .connect(master);
+    return { input, end: () => { flutter.stop(); input.disconnect(); } };
   }
 
   // Resolves true when Loki finishes, or false if something interrupted him.
-  async function speak(text, voice, onStart = () => {}) {
+  async function speak(text, voice, onStart = () => {}, onLoading = () => {}) {
     stop();
     const mine = turn, p = PRESETS[voice];
+    await unlock();
+    if (mine !== turn) return false;
+    startWorker();
+    if (!loaded) onLoading();
+
+    const chain = effects(p);
+    let nextAt = 0, waiting = 0, made = false;
     try {
-      await unlock();
-      const buffer = await synthesize(text, p);
-      if (mine !== turn) return false;
-
-      const source = node('BufferSource', { buffer, playbackRate: p.pitch });
-      // The voices differ in loudness, so bring them all to the same peak.
-      const peak = buffer.getChannelData(0).reduce((max, s) => Math.max(max, Math.abs(s)), 0);
-      const trim = node('Gain', { gain: Math.min(6, .8 / (peak || 1)) });
-      source.connect(trim);
-      const growl = node('Gain', { gain: 1 - p.growl });
-      const flutter = node('Oscillator', { type: 'triangle', frequency: 31 });
-      const depth = node('Gain', { gain: p.growl });
-      flutter.connect(depth).connect(growl.gain);
-      trim.connect(analyser); // measured before effects so the jaw follows the words
-      trim.connect(node('BiquadFilter', { type: 'highpass', frequency: 55 }))
-        .connect(node('BiquadFilter', { type: 'lowshelf', frequency: 190, gain: p.bass }))
-        .connect(node('WaveShaper', { curve: gritCurve(p.grit), oversample: '2x' }))
-        .connect(growl)
-        .connect(node('BiquadFilter', { type: 'peaking', frequency: 2800, Q: .8, gain: 5 }))
-        .connect(node('BiquadFilter', { type: 'lowpass', frequency: 9500 }))
-        .connect(node('DynamicsCompressor', { threshold: -20, ratio: 5 }))
-        .connect(node('Gain', { gain: .8 }))
-        .connect(master);
-
-      current = source;
-      onStart();
-      await new Promise(done => { source.onended = done; flutter.start(); source.start(); });
-      flutter.stop();
-      if (mine !== turn) return false;
-      current = null;
-      return true;
-    } catch (err) {
-      if (mine !== turn) return false;
-      throw err;
+      return await new Promise((resolve, reject) => {
+        const check = () => { if (made && !waiting) resolve(true); };
+        listener = ({ audio, rate, done, error, stopped }) => {
+          if (stopped) return resolve(false);
+          if (error) return reject(new Error(error === BROKEN ? BROKEN : 'I lost my voice. Try again.'));
+          if (done) {
+            if (!nextAt) return reject(new Error("I can't say that one. Try some words."));
+            made = true;
+            return check();
+          }
+          const buffer = ctx.createBuffer(1, audio.length, rate);
+          buffer.copyToChannel(audio, 0);
+          const peak = audio.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
+          const source = node('BufferSource', { buffer, playbackRate: p.pitch });
+          source.connect(node('Gain', { gain: Math.min(6, .8 / (peak || 1)) })).connect(chain.input); // same loudness for every voice
+          if (!nextAt) onStart();
+          const at = Math.max(ctx.currentTime, nextAt);
+          source.start(at);
+          nextAt = at + buffer.duration / p.pitch + GAP;
+          waiting++;
+          playing.push(source);
+          source.onended = () => { waiting--; check(); };
+        };
+        worker.postMessage({ id: ++requests, text: text.replace(/[\[\]<>_]/g, ' '), voice: { mix: p.mix, speed: p.speed } });
+      });
+    } finally {
+      chain.end();
+      if (mine === turn) { listener = null; playing = []; }
     }
   }
 
   function level() { // 0 is silent, 1 is loud
-    if (!current) return 0;
+    if (!playing.length) return 0;
     analyser.getFloatTimeDomainData(samples);
     const rms = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
     return Math.min(1, Math.max(0, rms - .012) * 6);
@@ -150,6 +162,28 @@ const LokiVoice = (() => {
       burst.start(ctx.currentTime + at);
     }
   }
+  async function slurp() { // one wet lick, ending in a little smack
+    await unlock();
+    const t = ctx.currentTime, long = .3;
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * long, ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const at = i / data.length;
+      data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * at) ** 1.5 * (.55 + .45 * Math.sin(at * 75 + Math.sin(at * 23) * 3)); // bubbly
+    }
+    const wet = node('BufferSource', { buffer }), throat = node('BiquadFilter', { type: 'bandpass', Q: 3.5 });
+    throat.frequency.setValueAtTime(450 + Math.random() * 120, t);
+    throat.frequency.exponentialRampToValueAtTime(2100 + Math.random() * 500, t + long);
+    wet.connect(throat).connect(node('Gain', { gain: 1.3 })).connect(master);
+    wet.start(t);
+    const smack = node('Oscillator', { type: 'sine' }), pop = node('Gain', { gain: 0 }), hit = t + long * .9;
+    smack.frequency.setValueAtTime(320, hit);
+    smack.frequency.exponentialRampToValueAtTime(1150, hit + .05);
+    pop.gain.setValueAtTime(.3, hit);
+    pop.gain.exponentialRampToValueAtTime(.001, hit + .06);
+    smack.connect(pop).connect(master);
+    smack.start(hit);
+    smack.stop(hit + .07);
+  }
   async function fart() {
     await unlock();
     const t = ctx.currentTime, end = t + 1.1;
@@ -169,6 +203,6 @@ const LokiVoice = (() => {
     if (master) master.gain.value = on ? 0 : 1;
   }
 
-  loadEngine().catch(() => {}); // start early so his first words come quickly
-  return { speak, stop, level, squeak, ring, crunch, fart, ready, mute, unlock };
+  startWorker(); // early, so his first words come quickly
+  return { speak, stop, level, squeak, ring, crunch, fart, slurp, ready, mute, unlock };
 })();

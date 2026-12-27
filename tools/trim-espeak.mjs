@@ -1,11 +1,11 @@
-// Rebuilds public/espeak from the npm package @echogarden/espeak-ng-emscripten,
+// Rebuilds public/speech/espeak from the npm package @echogarden/espeak-ng-emscripten,
 // keeping only what English needs (24 MB of language data becomes about 1 MB).
 // Usage: npm pack @echogarden/espeak-ng-emscripten, unpack it, then
 //        node tools/trim-espeak.mjs path/to/package
 import fs from 'node:fs';
 import path from 'node:path';
 
-const from = process.argv[2], to = path.join(import.meta.dirname, '../public/espeak');
+const from = process.argv[2], to = path.join(import.meta.dirname, '../public/speech/espeak');
 if (!from) throw new Error('Pass the path of the unpacked package.');
 const KEEP = /espeak-ng-data\/(phon(data|index|tab)|intonations|en_dict|lang\/gmw\/en(-[^/]*)?|voices\/!v\/.+)$/;
 

@@ -36,7 +36,7 @@
   async function say(text, id) {
     scene.dataset.state = 'thinking';
     try {
-      const finished = await LokiVoice.speak(text, voice.value, () => { scene.dataset.state = 'talking'; show(text); });
+      const finished = await LokiVoice.speak(text, voice.value, () => { scene.dataset.state = 'talking'; show(text); }, () => show('Hang on, warming up my voice...'));
       if (finished) show(text, 1800);
     } catch (err) {
       if (id === action) show(err.message, 5000);
@@ -328,6 +328,9 @@
     // The tongue starts hanging down and sweeps up past his nose.
     tongue.setAttribute('visibility', licking ? 'visible' : 'hidden');
     if (licking) {
+      const stroke = Math.floor(actTime * 9 / (2 * Math.PI)); // one slurp as each upward lick starts
+      if (stroke !== act.stroke && actTime < 2.7 && LokiVoice.ready()) LokiVoice.slurp();
+      act.stroke = stroke;
       const out = Math.min(1, actTime * 6, (3 - actTime) * 6);
       tongue.setAttribute('transform', `translate(${(500 + Math.sin(actTime * 5) * 7).toFixed(1)} ${(424 + open * 12).toFixed(1)}) scale(${out.toFixed(2)} ${(Math.cos(actTime * 9) * out).toFixed(3)})`);
     }
