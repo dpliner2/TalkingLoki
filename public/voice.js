@@ -13,7 +13,8 @@ const LokiVoice = (() => {
 
   // Speech is made in the page by speech/worker.js, so nothing typed is sent anywhere.
   const script = new URL('speech/worker.js', document.currentScript.src);
-  const BROKEN = "My voice didn't load. Check your connection and try again.";
+  const OFFLINE = "My voice didn't load. Check your connection and try again.";
+  const UNABLE = "My voice won't start in this browser. Try updating it.";
   let worker, loaded = false, listener = null, requests = 0;
   function startWorker() {
     if (worker) return;
@@ -23,7 +24,7 @@ const LokiVoice = (() => {
       worker.terminate();
       worker = undefined; // start afresh next time
       loaded = false;
-      listener?.({ error: BROKEN });
+      listener?.({ error: err, message: /fetch|load|network|: \d{3}/i.test(err) ? OFFLINE : UNABLE });
     };
     worker.onerror = event => fail(event.message);
     worker.onmessage = ({ data }) => {
@@ -37,6 +38,7 @@ const LokiVoice = (() => {
   let ctx, master, analyser, samples, playing = [], turn = 0;
 
   function unlock() { // browsers only allow sound after a click or key press
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // or an iPhone's silent switch mutes him
     ctx ??= new AudioContext();
     if (!analyser) {
       master = node('Gain', { gain: muted ? 0 : 1 });
@@ -45,7 +47,9 @@ const LokiVoice = (() => {
       analyser.fftSize = 1024;
       samples = new Float32Array(analyser.fftSize);
     }
-    return ctx.resume();
+    if (ctx.state === 'running') return;
+    // Phones can leave this waiting for a tap, so never let it hold up the game. Sound starts at the next tap.
+    return Promise.race([ctx.resume().catch(() => {}), new Promise(next => setTimeout(next, 500))]);
   }
   function gritCurve(amount) {
     const curve = new Float32Array(1025);
@@ -99,9 +103,9 @@ const LokiVoice = (() => {
     try {
       return await new Promise((resolve, reject) => {
         const check = () => { if (made && !waiting) resolve(true); };
-        listener = ({ audio, rate, done, error, stopped }) => {
+        listener = ({ audio, rate, done, error, message, stopped }) => {
           if (stopped) return resolve(false);
-          if (error) return reject(new Error(error === BROKEN ? BROKEN : 'I lost my voice. Try again.'));
+          if (error) return reject(new Error(message ?? 'I lost my voice. Try again.'));
           if (done) {
             if (!nextAt) return reject(new Error("I can't say that one. Try some words."));
             made = true;

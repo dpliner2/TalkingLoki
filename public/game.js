@@ -250,7 +250,7 @@
       await wait(16);
     }
   });
-  addEventListener('pointerup', () => LokiVoice.unlock()); // touch screens only allow sound from here
+  for (const type of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, () => LokiVoice.unlock()); // phones differ in which of these allows sound
 
   // ---------- Settings ----------
   try { voice.value = localStorage.getItem('loki-voice') || 'classic'; } catch {}
