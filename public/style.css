@@ -58,3 +58,25 @@ h1 { margin: 0; font-size: 24px; }
 @keyframes squash { 35% { transform: scale(1.07, .62); } 70% { transform: scale(.97, 1.1); } }
 @media (max-height: 560px) { h1 { font-size: 18px; } #talk { padding-block: 8px; gap: 8px; } .row > :is(input, button, select) { height: 40px; } }
 @media (prefers-reduced-motion: reduce) { #earL, #earR, #nose, #cukeBody, #phone { animation: none !important; } }
+
+/* Things he does by himself. game.js sets data-act on the scene. */
+#gas { visibility: hidden; pointer-events: none; }
+[data-act="fart"] #gas { visibility: visible; }
+.puff { transform-box: fill-box; transform-origin: center; opacity: 0; }
+[data-act="fart"] .puff { animation: puff 4.2s .5s ease-out both; }
+[data-act="fart"] .puff:nth-child(2) { animation-delay: .65s; }
+[data-act="fart"] .puff:nth-child(3) { animation-delay: .85s; }
+[data-act="fart"] .puff:nth-child(4) { animation-delay: 1s; }
+@keyframes puff {
+  0% { transform: translate(-50px, 50px) scale(.1); opacity: 0; }
+  14% { opacity: .85; }
+  55% { transform: translate(4px, -50px) scale(1.9); opacity: .8; }
+  100% { transform: translate(24px, -170px) scale(2.8); opacity: 0; }
+}
+.stink, .steam { opacity: 0; }
+[data-act="fart"] .stink { animation: rise 3s 1.3s ease-out both; }
+[data-act="beg"] .steam { animation: rise 1.8s 1s infinite; }
+@keyframes rise { 0% { transform: translateY(26px); opacity: 0; } 35% { opacity: .85; } 100% { transform: translateY(-34px); opacity: 0; } }
+#counter { transform: translateX(1500px); visibility: hidden; transition: transform .7s ease-in, visibility 0s .7s; }
+[data-act="beg"] #counter { transform: none; visibility: visible; transition: transform .7s ease-out; }
+@media (prefers-reduced-motion: reduce) { #counter { transition: none !important; } .steam { animation: none !important; } }

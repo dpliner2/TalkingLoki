@@ -46,12 +46,12 @@
   <g id="loki">
     <g id="body" role="button" tabindex="0" aria-label="Scratch Loki's favorite spot">
       <g id="tail"><path id="tailShape" d="M630 880 C694 866 704 800 690 740 C680 694 694 652 724 652 C760 656 772 720 764 784 C754 856 712 916 640 924Z" fill="#2f2a2a"/><path d="M722 672 C742 676 750 724 744 766 C728 750 706 712 722 672Z" fill="#cf8a43"/><g id="tailFur"></g></g>
-      <path id="saddle" d="M416 440 C372 470 344 540 328 640 C312 740 306 830 330 900 C352 930 404 900 420 880 H580 C596 900 648 930 670 900 C694 830 688 740 672 640 C656 540 628 470 584 440Z" fill="#2f2a2a"/><g id="saddleFur"></g>
+      <g id="saddleBox"><path id="saddle" d="M416 440 C372 470 344 540 328 640 C312 740 306 830 330 900 C352 930 404 900 420 880 H580 C596 900 648 930 670 900 C694 830 688 740 672 640 C656 540 628 470 584 440Z" fill="#2f2a2a"/><g id="saddleFur"></g></g>
       <g id="hindL"><path id="hindLShape" d="M350 770 C290 780 256 850 250 940 C246 976 264 988 300 988 H420 C444 986 442 940 420 930 C426 860 410 770 350 770Z" fill="#c98641"/><g id="hindLFur"></g><path id="shinLShape" d="M348 860 C346 812 278 812 274 860 L272 928 C228 934 224 990 266 990 H348 C370 988 368 950 350 932Z" fill="#d9964c"/><g id="shinLFur"></g><path d="M348 938 C310 922 240 926 236 962 C236 984 250 989 266 989 H346 C366 986 366 950 348 938Z" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M288 962 v24 M260 960 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
       <g id="kickLeg"><path id="hindRShape" d="M650 770 C710 780 744 850 750 940 C754 976 736 988 700 988 H580 C556 986 558 940 580 930 C574 860 590 770 650 770Z" fill="#c98641"/><g id="hindRFur"></g><g id="kickShin"><path id="shinRShape" d="M652 860 C654 812 722 812 726 860 L728 928 C772 934 776 990 734 990 H652 C630 988 632 950 650 932Z" fill="#d9964c"/><g id="shinRFur"></g><path d="M652 938 C690 922 760 926 764 962 C764 984 750 989 734 989 H654 C634 986 634 950 652 938Z" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M712 962 v24 M740 960 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g></g>
-      <path id="chest" d="M424 420 C414 500 396 560 394 640 C390 760 396 880 420 950 Q500 1004 580 950 C604 880 610 760 606 640 C604 560 586 500 576 420Z" fill="url(#gBody)"/><g id="chestFur"></g>
-      <g id="legL" transform="translate(-9 0)"><path id="legLShape" d="M398 620 C420 588 480 590 492 624 C498 740 488 840 492 936 C506 966 494 992 466 992 H404 C376 992 372 960 388 938 C392 840 384 720 398 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legLFur"></g><ellipse cx="436" cy="960" rx="46" ry="27" fill="#eebb78"/><path d="M420 962 v24 M450 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
-      <g id="legR" transform="translate(9 0)"><path id="legRShape" d="M602 620 C580 588 520 590 508 624 C502 740 512 840 508 936 C494 966 506 992 534 992 H596 C624 992 628 960 612 938 C608 840 616 720 602 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legRFur"></g><ellipse cx="564" cy="960" rx="46" ry="27" fill="#eebb78"/><path d="M550 962 v24 M580 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
+      <g id="chestBox"><path id="chest" d="M424 420 C414 500 396 560 394 640 C390 760 396 880 420 950 Q500 1004 580 950 C604 880 610 760 606 640 C604 560 586 500 576 420Z" fill="url(#gBody)"/><g id="chestFur"></g></g>
+      <g id="legL" transform="translate(-9 0)"><g class="legColumn"><path id="legLShape" d="M398 620 C420 588 480 590 492 624 C498 740 488 840 492 936 C506 966 494 992 466 992 H404 C376 992 372 960 388 938 C392 840 384 720 398 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legLFur"></g></g><g class="legPaw"><ellipse cx="436" cy="960" rx="54" ry="32" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M420 962 v24 M450 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g></g>
+      <g id="legR" transform="translate(9 0)"><g class="legColumn"><path id="legRShape" d="M602 620 C580 588 520 590 508 624 C502 740 512 840 508 936 C494 966 506 992 534 992 H596 C624 992 628 960 612 938 C608 840 616 720 602 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legRFur"></g></g><g class="legPaw"><ellipse cx="564" cy="960" rx="54" ry="32" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M550 962 v24 M580 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g></g>
     </g>
     <g id="collar">
       <path d="M388 490 Q500 566 612 490 L620 528 Q500 606 380 528Z" fill="#7fb9bf"/><path d="M382 519 Q500 596 618 519 L620 528 Q500 606 380 528Z" fill="#5f9aa1"/>
@@ -89,7 +89,7 @@
           <circle r="29" fill="#a8622a" opacity=".55"/><circle r="24" fill="#160d09"/><circle class="white" r="22" fill="#fffaf0" opacity="0"/>
           <g class="iris"><circle r="17" fill="#5a2f14"/><circle r="17" fill="none" stroke="#2c1508" stroke-width="3"/><circle r="10.5" fill="#090605"/><circle cx="6" cy="-7" r="5.5" fill="#fff"/><circle cx="-6" cy="6" r="2.4" fill="#d9c6b4"/></g>
           <g clip-path="url(#cEye)"><rect class="lid" x="-26" y="-26" width="52" height="52" fill="#cf8c47" transform="translate(0 -54)"/></g></g>
-      <g id="browShapes" fill="#b06a2c"><path d="M410 204 Q424 178 450 184 Q472 190 482 206 Q450 196 410 204Z"/><path d="M590 204 Q576 178 550 184 Q528 190 518 206 Q550 196 590 204Z"/></g>
+      <g id="browShapes" fill="#b06a2c"><path id="browL" d="M410 204 Q424 178 450 184 Q472 190 482 206 Q450 196 410 204Z"/><path id="browR" d="M590 204 Q576 178 550 184 Q528 190 518 206 Q550 196 590 204Z"/></g>
       <g id="topknot"></g>
       <path d="M500 366 V408 M500 408 Q478 424 452 416 M500 408 Q522 424 548 416" fill="none" stroke="#6b3514" stroke-width="6" stroke-linecap="round"/>
       <g id="moustache"></g>
@@ -99,7 +99,8 @@
         <path d="M500 344 V372" stroke="#050506" stroke-width="3"/>
         <ellipse cx="486" cy="302" rx="17" ry="6" fill="#aeb4bd" opacity=".6" transform="rotate(-10 486 302)"/>
       </g>
-<ellipse id="mouthSpot" cx="500" cy="430" rx="68" ry="50" fill="none" pointer-events="none"/>
+<g id="tongue" pointer-events="none" visibility="hidden"><path d="M-25 0 C-27 40 -30 62 -22 82 C-12 102 12 102 22 82 C30 62 27 40 25 0 Q0 -12 -25 0Z" fill="#e67f8b" stroke="#b9525f" stroke-width="4"/><path d="M0 4 V74" stroke="#c9626e" stroke-width="4" stroke-linecap="round"/></g>
+      <ellipse id="mouthSpot" cx="500" cy="430" rx="68" ry="50" fill="none" pointer-events="none"/>
     </g>
 
     <!-- Front leg that lifts the phone to his ear -->
@@ -126,6 +127,25 @@
     <path id="handset" transform="translate(748 690)" d="M-84 -16 q0 -20 22 -20 h22 q14 0 16 16 h48 q2 -16 16 -16 h22 q22 0 22 20 v14 q0 10 -12 10 h-34 q-10 0 -12 -10 h-52 q-2 10 -12 10 h-34 q-12 0 -12 -10Z" fill="#23262d"/>
   </g>
 </g>
+
+  <g id="gas" aria-hidden="true">
+    <g fill="#9dbb3f"><circle class="puff" cx="700" cy="880" r="42"/><circle class="puff" cx="742" cy="850" r="52"/><circle class="puff" cx="776" cy="892" r="38"/></g>
+    <g fill="#b7cf57"><circle class="puff" cx="722" cy="900" r="36"/><circle class="puff" cx="756" cy="872" r="42"/><circle class="puff" cx="706" cy="842" r="32"/><circle class="puff" cx="784" cy="846" r="30"/></g>
+    <g class="stink" fill="none" stroke="#5f7a1c" stroke-width="6" stroke-linecap="round"><path d="M706 800 q-16 -18 0 -36 t0 -36"/><path d="M744 780 q-16 -18 0 -36 t0 -36"/><path d="M782 800 q-16 -18 0 -36 t0 -36"/></g>
+  </g>
+
+  <!-- Kitchen counter that slides in when he begs -->
+  <g id="counter" aria-hidden="true" pointer-events="none">
+    <rect x="684" y="490" width="350" height="1100" fill="#55757c"/><rect x="684" y="490" width="350" height="14" fill="#3f5a60"/>
+    <g fill="#66888f" stroke="#48666c" stroke-width="4"><rect x="704" y="530" width="146" height="620" rx="6"/><rect x="868" y="530" width="146" height="620" rx="6"/></g>
+    <circle cx="832" cy="700" r="8" fill="#d9c08a"/><circle cx="886" cy="700" r="8" fill="#d9c08a"/>
+    <rect x="664" y="464" width="390" height="30" rx="7" fill="#ece7dd"/><path d="M670 491 H1048" stroke="#c7c0b2" stroke-width="5"/>
+    <g id="burger"><ellipse cx="744" cy="460" rx="64" ry="9" fill="#fff"/><ellipse cx="744" cy="458" rx="48" ry="5" fill="#d6dadb"/>
+      <path d="M702 440 H786 V446 Q786 456 774 456 H714 Q702 456 702 446Z" fill="#d18f45"/><rect x="698" y="425" width="92" height="17" rx="8" fill="#6a3a20"/>
+      <path d="M698 420 H790 L772 434 L758 424 L738 436 L722 424Z" fill="#f4bd3e"/><path d="M696 418 q8 -10 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 v5 H696Z" fill="#79ad48"/>
+      <path d="M700 414 C700 372 788 372 788 414Z" fill="#dea053"/><g fill="#f8e3b8"><ellipse cx="724" cy="396" rx="5" ry="3"/><ellipse cx="744" cy="389" rx="5" ry="3"/><ellipse cx="764" cy="397" rx="5" ry="3"/><ellipse cx="743" cy="403" rx="5" ry="3"/></g>
+      <g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M724 366 q-9 -11 0 -22 t0 -22"/><path d="M764 366 q-9 -11 0 -22 t0 -22"/></g></g>
+  </g>
 </svg>
 </main>
 

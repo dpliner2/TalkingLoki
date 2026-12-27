@@ -26,6 +26,7 @@
   // ---------- Talking ----------
   let action = 0; // each new action cancels the one before it
   function begin() {
+    endAct();
     LokiVoice.stop();
     scene.classList.remove('ringing', 'on-phone');
     scene.dataset.state = 'idle';
@@ -50,6 +51,67 @@
     line.select(); // typing again replaces the old line
     say(text, id);
   });
+
+  // ---------- Things he does by himself ----------
+  let act = null, quietSince = performance.now();
+  function startAct(name) {
+    act = { name, start: performance.now() };
+    scene.dataset.act = name;
+  }
+  function endAct() {
+    act = null;
+    delete scene.dataset.act;
+    quietSince = performance.now();
+  }
+  async function mutter(text, id) { // speaks if the browser allows sound yet, otherwise just the bubble
+    if (LokiVoice.ready()) return say(text, id);
+    show(text, 2400);
+    await wait(1500);
+  }
+  const ACTS = {
+    async fart(id) {
+      await wait(500);
+      if (id !== action) return;
+      if (LokiVoice.ready()) LokiVoice.fart();
+      await wait(2000);
+      if (id === action) await mutter(pick(["Wasn't me.", 'Excuse me.', 'Oh, that is a bad one.']), id);
+      await wait(1800);
+    },
+    async grumpy(id) { // he lies down once he has said it
+      await mutter("I'm grumpy.", id);
+      if (id !== action) return;
+      startAct('lie');
+      await wait(7000);
+    },
+    async beg(id) {
+      await wait(1300);
+      if (id === action) await mutter(pick(['Please? Just one bite.', 'Are you going to eat that?', 'I have never been fed. Ever.']), id);
+      await wait(2600);
+    },
+    tilt: () => wait(4800),
+    lick: () => wait(3300),
+  };
+  async function perform(name) {
+    const id = begin();
+    startAct(name);
+    await ACTS[name](id);
+    if (id === action) endAct();
+  }
+  // Shuffled like a deck of cards, so he does everything once before repeating.
+  (async function wander() {
+    let deck = [], previous;
+    for (;;) {
+      const pause = 5000 + Math.random() * 5000;
+      do await wait(250);
+      while (performance.now() - quietSince < pause);
+      if (!deck.length) {
+        deck = Object.keys(ACTS).map(name => [Math.random(), name]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+        if (deck.at(-1) === previous) deck.reverse();
+      }
+      previous = deck.pop();
+      await perform(previous);
+    }
+  })();
 
   // ---------- Nose, cucumber and phone ----------
   function hit(name) {
@@ -87,6 +149,7 @@
   // ---------- Scratch spot: every tap adds energy, and only #kickLeg kicks ----------
   let itch = 0, lastTap = 0, streak = 0;
   function scratch() {
+    endAct();
     const now = performance.now();
     streak = now - lastTap < 900 ? streak + 1 : 1;
     lastTap = now;
@@ -114,6 +177,7 @@
     treat.style.transform = `translate(${x}px, ${y}px)`;
   }
   function grab(x, y, pointer) {
+    endAct();
     treat.getAnimations().forEach(a => a.cancel());
     held = { x, y, pointer, startX: x, startY: y, moved: false, since: 0 };
     moveTreat(x, y);
@@ -203,15 +267,25 @@
   });
 
   // ---------- Animation ----------
-  const jaw = $('jaw'), head = $('head'), loki = $('loki'), beard = $('beard'), tag = $('tag'), kickLeg = $('kickLeg'), kickShin = $('kickShin'), tail = $('tail'), brows = $('browShapes');
+  const jaw = $('jaw'), head = $('head'), loki = $('loki'), beard = $('beard'), tag = $('tag'), kickLeg = $('kickLeg'), kickShin = $('kickShin'), tail = $('tail'), brows = $('browShapes'), browL = $('browL'), browR = $('browR'), tongue = $('tongue'), collar = $('collar'), saddleBox = $('saddleBox'), chestBox = $('chestBox');
+  const legs = ['legL', 'legR'].map(id => ({ column: $(id).querySelector('.legColumn'), paw: $(id).querySelector('.legPaw') }));
   const eyes = [['eyeL', 446], ['eyeR', 554]].map(([id, x]) => ({ el: $(id), x, iris: $(id).querySelector('.iris'), white: $(id).querySelector('.white'), lid: $(id).querySelector('.lid'), lookX: 0, lookY: 0 }));
-  let open = 0, sway = 0, big = 0, lid = 0, blinkUntil = 0, leanX = 0, last = performance.now();
+  let open = 0, sway = 0, big = 0, lid = 0, blinkUntil = 0, leanX = 0, lie = 0, beg = 0, cross = 0, cock = 0, last = performance.now();
   // Eases at the same speed on any screen refresh rate.
   const ease = (from, to, speed, dt) => from + (to - from) * (1 - Math.exp(-speed * dt));
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000, move = calm.matches ? 0 : 1;
     last = now;
+
+    // Being busy in any way puts off the next thing he does by himself.
+    if (held || itch || document.hidden || scene.dataset.state !== 'idle' || scene.matches('.ringing, .on-phone')) quietSince = now;
+    const doing = act?.name, actTime = act ? (now - act.start) / 1000 : 0;
+    lie = ease(lie, doing === 'lie' ? 1 : 0, 4, dt);
+    beg = ease(beg, doing === 'beg' ? 1 : 0, 6, dt);
+    cross = ease(cross, doing === 'grumpy' || doing === 'lie' ? 1 : 0, 8, dt);
+    cock = ease(cock, doing === 'tilt' ? clamp(Math.sin(actTime * 3.9) * 2.5, -1, 1) * 17 : 0, 9, dt);
+    const straining = doing === 'fart' && actTime < 1.6, licking = doing === 'lick' && actTime < 3;
 
     // He opens up only while the treat is over his mouth, then snaps.
     if (held) {
@@ -221,18 +295,19 @@
       } else held.since = 0;
     }
     const chewing = now < chewUntil;
-    const want = held?.since ? 1 : chewing ? Math.max(0, Math.sin((chewUntil - now) / 1000 * 26)) * .4 : LokiVoice.level();
+    const want = held?.since ? 1 : chewing ? Math.max(0, Math.sin((chewUntil - now) / 1000 * 26)) * .4 : licking ? .45 : LokiVoice.level();
     open = ease(open, want, want > open ? 40 : 20, dt);
     if (open < .004) open = 0;
     sway = ease(sway, open, 8, dt);
 
     // Eyes go huge the moment a treat is grabbed, and track it.
     const state = scene.dataset.state, thinking = state === 'thinking';
-    big = ease(big, held ? 1 : 0, held ? 28 : 9, dt);
+    big = ease(big, held ? 1 : doing === 'beg' ? .8 : 0, held ? 28 : 9, dt);
     itch = Math.max(0, now - lastTap > 350 ? itch - dt * 1.6 : itch);
-    lid = ease(lid, held ? 0 : now < blinkUntil ? 1 : itch > .3 || chewing ? .5 : 0, 35, dt);
+    lid = ease(lid, held ? 0 : now < blinkUntil ? 1 : itch > .3 || chewing || straining ? .5 : cross * .42, 35, dt);
     const toLocal = held && head.getScreenCTM().inverse();
-    const target = held && new DOMPoint(held.x, held.y).matrixTransform(toLocal);
+    const target = held ? new DOMPoint(held.x, held.y).matrixTransform(toLocal)
+      : doing === 'beg' ? { x: 744, y: 420 } : doing === 'fart' && !straining ? { x: 760, y: 700 } : null;
     for (const eye of eyes) {
       let x = thinking ? 2 : 0, y = thinking ? -4 : 0;
       if (target) {
@@ -246,7 +321,29 @@
       eye.white.setAttribute('opacity', big.toFixed(2));
       eye.lid.setAttribute('transform', `translate(0 ${(lid * 52 - 54).toFixed(1)})`);
     }
-    brows.setAttribute('transform', `translate(0 ${(-big * 22).toFixed(1)})`);
+    brows.setAttribute('transform', `translate(0 ${(-big * 22 + cross * 12).toFixed(1)})`);
+    browL.setAttribute('transform', `rotate(${(cross * 20).toFixed(1)} 446 195)`);
+    browR.setAttribute('transform', `rotate(${(-cross * 20).toFixed(1)} 554 195)`);
+
+    // The tongue starts hanging down and sweeps up past his nose.
+    tongue.setAttribute('visibility', licking ? 'visible' : 'hidden');
+    if (licking) {
+      const out = Math.min(1, actTime * 6, (3 - actTime) * 6);
+      tongue.setAttribute('transform', `translate(${(500 + Math.sin(actTime * 5) * 7).toFixed(1)} ${(424 + open * 12).toFixed(1)}) scale(${out.toFixed(2)} ${(Math.cos(actTime * 9) * out).toFixed(3)})`);
+    }
+
+    // Posture: front legs shorten to lie down, or lift into dangling paws to beg.
+    const paddle = move * Math.sin(t * 9) * 9 * beg;
+    legs.forEach(({ column, paw }, i) => {
+      const top = 590 + 300 * lie, bottom = 985 - 235 * beg + (i ? paddle : -paddle);
+      column.setAttribute('transform', `translate(0 ${top.toFixed(1)}) scale(1 ${((bottom - top) / 395).toFixed(4)}) translate(0 -590)`);
+      paw.setAttribute('transform', `translate(0 ${(bottom - 985).toFixed(1)})`);
+    });
+    const crouch = `translate(500 985) scale(${(1 + lie * .1).toFixed(3)} ${(1 - lie * .52).toFixed(3)}) translate(-500 -985)`;
+    saddleBox.setAttribute('transform', crouch);
+    chestBox.setAttribute('transform', crouch);
+    collar.setAttribute('transform', `translate(0 ${(lie * 325).toFixed(1)})`);
+    bubble.style.translate = `0 ${(lie * 350 * unit).toFixed(1)}px`;
 
     const kick = Math.sin(t * 40) * itch;
     kickLeg.setAttribute('transform', `rotate(${(-itch * 7 + kick * 4).toFixed(2)} 640 810)`);
@@ -256,10 +353,10 @@
 
     leanX = ease(leanX, target ? clamp((target.x - 500) / 400, -1, 1) : 0, 8, dt);
     const talking = state === 'talking';
-    const tilt = move * (Math.sin(t * .7) * 1.1 + (talking ? Math.sin(t * 3.1) * 1.6 : 0) + (thinking ? 3 : 0) + leanX * 6 + itch * 7);
+    const tilt = move * (Math.sin(t * .7) * 1.1 + (talking ? Math.sin(t * 3.1) * 1.6 : 0) + (thinking ? 3 : 0) + leanX * 6 + itch * 7 + (straining ? Math.sin(t * 45) * 1.2 : 0)) + cock;
     jaw.setAttribute('transform', `translate(0 ${(open * 60 - 50).toFixed(2)})`);
     beard.setAttribute('transform', `skewX(${(move * (Math.sin(t * 1.3) + Math.sin(t * 7) * sway * 3) * .5).toFixed(2)})`);
-    head.style.transform = `translateY(${(-open * 7 * move).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
+    head.style.transform = `translateY(${(-open * 7 * move + lie * 350 - beg * 12).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
     loki.setAttribute('transform', `translate(0 985) scale(1 ${(1 + move * Math.sin(t * 1.7) * .004).toFixed(4)}) translate(0 -985)`);
     tag.style.transform = `rotate(${(move * (Math.sin(t * 1.7) * 2 + Math.sin(t * 9) * sway * 7) + kick * 5).toFixed(2)}deg)`;
     requestAnimationFrame(frame);
@@ -280,10 +377,12 @@
   })();
 
   // Frame Loki for the window shape and sit the speech bubble just above his head.
+  let unit = 1; // screen pixels per drawing unit
   function fit() {
     const { width, height } = scene.getBoundingClientRect();
     scene.setAttribute('viewBox', width / height < .8 ? '195 -170 610 1270' : '0 -110 1000 1195');
     const top = scene.getScreenCTM(), y = 92 * top.d + top.f - $('stage').getBoundingClientRect().top;
+    unit = top.d;
     bubble.style.bottom = `${height - y + 10}px`;
   }
   addEventListener('resize', fit);

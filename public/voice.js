@@ -121,10 +121,24 @@ const LokiVoice = (() => {
       burst.start(ctx.currentTime + at);
     }
   }
+  async function fart() {
+    await unlock();
+    const t = ctx.currentTime, end = t + 1.1;
+    const buzz = node('Oscillator', { type: 'sawtooth' }), wobble = node('Oscillator', { type: 'square', frequency: 23 });
+    const wobbleDepth = node('Gain', { gain: 22 }), gain = node('Gain', { gain: 0 });
+    for (const [hz, at] of [[95, 0], [125, .2], [78, .55], [105, .8], [55, 1.1]]) buzz.frequency.linearRampToValueAtTime(hz, t + at);
+    for (const [volume, at] of [[0, 0], [.5, .04], [.38, .45], [.5, .7], [.001, 1.1]]) gain.gain.linearRampToValueAtTime(volume, t + at);
+    wobble.connect(wobbleDepth).connect(buzz.frequency);
+    buzz.connect(node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: 3 })).connect(gain).connect(master);
+    for (const osc of [buzz, wobble]) { osc.start(t); osc.stop(end); }
+  }
+  // Browsers stay silent until the page has been clicked or typed in once.
+  const ready = () => ctx?.state === 'running' || (navigator.userActivation?.hasBeenActive ?? false);
+
   function mute(on) {
     muted = on;
     if (master) master.gain.value = on ? 0 : 1;
   }
 
-  return { speak, stop, level, squeak, ring, crunch, mute, unlock };
+  return { speak, stop, level, squeak, ring, crunch, fart, ready, mute, unlock };
 })();
