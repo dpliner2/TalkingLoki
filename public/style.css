@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; overflow: hidden; background: #20292c; color: #20292c; font: 17px/1.3 ui-rounded, "Arial Rounded MT Bold", "Avenir Next", sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button, select, input { font: inherit; }
+button, select { cursor: pointer; }
+:is(button, select, input):focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 2px #20292c; }
+
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#scene { width: 100%; height: 100%; display: block; overflow: visible; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; pointer-events: none; }
+h1 { margin: 0; font-size: 24px; }
+#sound { pointer-events: auto; padding: 11px 20px; border: 0; border-radius: 99px; background: #20292c; color: #fff; }
+#bubble { position: absolute; z-index: 1; left: 50%; bottom: 80%; width: max-content; max-width: min(420px, 84%); margin: 0; padding: 12px 22px; border-radius: 22px; background: #fff; text-align: center; transform: translateX(-50%); transition: opacity .2s; pointer-events: none; overflow-wrap: anywhere; }
+#bubble.long { font-size: 13px; }
+#bubble::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
+#bubble.quiet { opacity: 0; }
+
+#talk { position: relative; z-index: 2; width: min(620px, 100%); margin: 0 auto; padding: 16px 16px max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.row { display: flex; gap: 10px; }
+.row > :is(input, button, select) { height: 48px; border: 0; border-radius: 99px; padding: 0 20px; }
+#line { flex: 1; min-width: 0; background: #f2f5f5; color: #20292c; }
+#line::placeholder { color: #5e6a6e; }
+.say { background: #a9d4d6; color: #14363a; }
+.say:hover { background: #bfe1e3; }
+.treat { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; background: #f0b869; color: #3a2108; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.treat:hover { background: #f6c884; }
+.treat svg { width: 42px; }
+.treat path { fill: #9a5a24; }
+#voice { flex: 1; min-width: 0; text-overflow: ellipsis; background: #3c474c; color: #fff; }
+
+#treat { position: fixed; z-index: 5; left: 0; top: 0; width: 92px; margin: -23px 0 0 -46px; pointer-events: none; visibility: hidden; filter: drop-shadow(0 5px 5px #0005); }
+#treat path { fill: #d18b43; stroke: #8f5420; stroke-width: 2.5; }
+#treat circle { fill: #8f5420; }
+.holding, .holding * { cursor: grabbing !important; }
+.crumb { position: fixed; z-index: 5; width: 8px; height: 7px; border-radius: 3px; background: #b06f2f; pointer-events: none; }
+
+/* Face, kicking leg and tail are animated in game.js. */
+#loki, .poke { cursor: pointer; }
+#body, .poke { outline: none; }
+#body:focus-visible, .poke:focus-visible { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff); }
+#head { transform-origin: 500px 470px; }
+#earL { transform-origin: 415px 180px; }
+#earR { transform-origin: 585px 180px; }
+#tag { transform-origin: 500px 575px; }
+#nose { transform-origin: 500px 330px; }
+#cukeBody { transform-origin: 258px 750px; }
+.twitchL #earL { animation: twitch .45s; }
+.twitchR #earR { animation: twitch .45s reverse; }
+@keyframes twitch { 30% { transform: rotate(-9deg); } 60% { transform: rotate(5deg); } }
+#phoneArm { transform-origin: 590px 600px; transform: rotate(55deg); visibility: hidden; }
+.on-phone #phoneArm { transform: none; visibility: visible; transition: transform .25s ease-out; }
+.on-phone :is(#handset, #legR) { visibility: hidden; }
+.ringing #phone { animation: ring .12s linear infinite; }
+@keyframes ring { 25% { transform: translate(-3px, -2px); } 75% { transform: translate(3px, -1px); } }
+.hit-cucumber #cukeBody { animation: squash .4s; }
+.hit-nose #nose { animation: squash .35s; }
+@keyframes squash { 35% { transform: scale(1.07, .62); } 70% { transform: scale(.97, 1.1); } }
+@media (max-height: 560px) { h1 { font-size: 18px; } #talk { padding-block: 8px; gap: 8px; } .row > :is(input, button, select) { height: 40px; } }
+@media (prefers-reduced-motion: reduce) { #earL, #earR, #nose, #cukeBody, #phone { animation: none !important; } }

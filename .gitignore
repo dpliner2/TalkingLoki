@@ -1,0 +1,4 @@
+# Personal photos stay on this Mac: the repo is public.
+IMG_*
+.DS_Store
+.claude/settings.local.json

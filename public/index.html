@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking Loki</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+<header><h1>Talking Loki</h1><button id="sound" type="button" aria-pressed="true">Sound on</button></header>
+<p id="bubble" role="status"></p>
+<svg id="scene" data-state="idle" viewBox="0 -130 1000 1220" role="group" aria-label="Loki sitting on the couch">
+  <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd7d9"/><stop offset="1" stop-color="#a3b0b6"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f2df"/><stop offset="1" stop-color="#8fbd84"/></linearGradient>
+    <linearGradient id="gCurtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#65727a"/><stop offset=".25" stop-color="#84919a"/><stop offset=".55" stop-color="#5c6870"/><stop offset=".8" stop-color="#7e8b94"/><stop offset="1" stop-color="#68757d"/></linearGradient>
+    <linearGradient id="gCouch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a99e8b"/><stop offset="1" stop-color="#7f7564"/></linearGradient>
+    <linearGradient id="gSeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ae9b"/><stop offset="1" stop-color="#958b78"/></linearGradient>
+    <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edbb7b"/><stop offset=".5" stop-color="#e2a35c"/><stop offset="1" stop-color="#dc9a4e"/></linearGradient>
+    <linearGradient id="gLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cd8a42"/><stop offset=".45" stop-color="#e8b06a"/><stop offset="1" stop-color="#cf8d45"/></linearGradient>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dda05a"/><stop offset=".45" stop-color="#c37d38"/><stop offset="1" stop-color="#8f5320"/></linearGradient>
+    <radialGradient id="gNose" cx=".42" cy=".25" r=".8"><stop offset="0" stop-color="#5b5d63"/><stop offset=".4" stop-color="#26272b"/><stop offset="1" stop-color="#101114"/></radialGradient>
+    <linearGradient id="gCuke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed46d"/><stop offset=".55" stop-color="#57ab44"/><stop offset="1" stop-color="#2f7a2c"/></linearGradient>
+    <pattern id="pPillow" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="56" height="56" fill="#262b2d"/><g fill="none" stroke="#d5d6d0" stroke-width="4"><path d="M28 5 L51 28 L28 51 L5 28Z"/><path d="M28 17 L39 28 L28 39 L17 28Z"/></g></pattern>
+    <pattern id="pBlinds" width="40" height="26" patternUnits="userSpaceOnUse"><rect width="40" height="13" fill="#f3f6f2" opacity=".92"/></pattern>
+    <clipPath id="cEye"><circle r="25"/></clipPath>
+  </defs>
+
+  <!-- Living room -->
+  <rect x="-2000" y="-1500" width="5000" height="2200" fill="url(#gWall)"/>
+  <g id="window"><rect x="-190" y="20" width="440" height="520" fill="url(#gGlass)"/>
+    <path d="M-190 420 Q-90 300 20 330 Q110 230 250 290 V540 H-190Z" fill="#5b9468"/>
+    <rect x="-190" y="20" width="440" height="520" fill="url(#pBlinds)"/><rect x="-200" y="6" width="460" height="24" fill="#f6f8f5"/>
+    <path d="M-100 30 V540 M40 30 V540 M180 30 V540" stroke="#d3dad4" stroke-width="4"/></g>
+  <path d="M232 -20 H352 Q344 240 362 540 H224 Q242 240 232 -20Z" fill="url(#gCurtain)"/>
+  <rect x="-2000" y="-30" width="2420" height="12" fill="#77675c"/><circle cx="424" cy="-24" r="16" fill="#77675c"/>
+  <rect x="-2000" y="520" width="5000" height="400" fill="url(#gCouch)"/><path d="M-2000 522 H3000" stroke="#beb3a0" stroke-width="5"/>
+  <path d="M-160 524 V900 M1160 524 V900" stroke="#71685a" stroke-width="5"/>
+  <rect x="690" y="600" width="270" height="260" rx="34" fill="url(#pPillow)" transform="rotate(12 825 730)"/>
+  <rect x="-2000" y="868" width="5000" height="1500" fill="url(#gSeat)"/><path d="M-2000 871 H3000" stroke="#c9c0ae" stroke-width="6"/>
+  <rect x="-2000" y="1076" width="5000" height="1500" fill="#7f7564"/><path d="M-2000 1076 H3000" stroke="#6b6253" stroke-width="6"/>
+  <ellipse cx="500" cy="984" rx="292" ry="34" fill="#4e473b" opacity=".45"/>
+
+  <g id="loki">
+    <g id="body" role="button" tabindex="0" aria-label="Scratch Loki's favorite spot">
+      <g id="tail"><path id="tailShape" d="M630 880 C694 866 704 800 690 740 C680 694 694 652 724 652 C760 656 772 720 764 784 C754 856 712 916 640 924Z" fill="#2f2a2a"/><path d="M722 672 C742 676 750 724 744 766 C728 750 706 712 722 672Z" fill="#cf8a43"/><g id="tailFur"></g></g>
+      <path id="saddle" d="M416 440 C372 470 344 540 328 640 C312 740 306 830 330 900 C352 930 404 900 420 880 H580 C596 900 648 930 670 900 C694 830 688 740 672 640 C656 540 628 470 584 440Z" fill="#2f2a2a"/><g id="saddleFur"></g>
+      <g id="hindL"><path id="hindLShape" d="M350 770 C290 780 256 850 250 940 C246 976 264 988 300 988 H420 C444 986 442 940 420 930 C426 860 410 770 350 770Z" fill="#c98641"/><g id="hindLFur"></g><path id="shinLShape" d="M348 860 C346 812 278 812 274 860 L272 928 C228 934 224 990 266 990 H348 C370 988 368 950 350 932Z" fill="#d9964c"/><g id="shinLFur"></g><path d="M348 938 C310 922 240 926 236 962 C236 984 250 989 266 989 H346 C366 986 366 950 348 938Z" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M288 962 v24 M260 960 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
+      <g id="kickLeg"><path id="hindRShape" d="M650 770 C710 780 744 850 750 940 C754 976 736 988 700 988 H580 C556 986 558 940 580 930 C574 860 590 770 650 770Z" fill="#c98641"/><g id="hindRFur"></g><g id="kickShin"><path id="shinRShape" d="M652 860 C654 812 722 812 726 860 L728 928 C772 934 776 990 734 990 H652 C630 988 632 950 650 932Z" fill="#d9964c"/><g id="shinRFur"></g><path d="M652 938 C690 922 760 926 764 962 C764 984 750 989 734 989 H654 C634 986 634 950 652 938Z" fill="#eebb78" stroke="#8f5320" stroke-width="5"/><path d="M712 962 v24 M740 960 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g></g>
+      <path id="chest" d="M424 420 C414 500 396 560 394 640 C390 760 396 880 420 950 Q500 1004 580 950 C604 880 610 760 606 640 C604 560 586 500 576 420Z" fill="url(#gBody)"/><g id="chestFur"></g>
+      <g id="legL" transform="translate(-9 0)"><path id="legLShape" d="M398 620 C420 588 480 590 492 624 C498 740 488 840 492 936 C506 966 494 992 466 992 H404 C376 992 372 960 388 938 C392 840 384 720 398 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legLFur"></g><ellipse cx="436" cy="960" rx="46" ry="27" fill="#eebb78"/><path d="M420 962 v24 M450 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
+      <g id="legR" transform="translate(9 0)"><path id="legRShape" d="M602 620 C580 588 520 590 508 624 C502 740 512 840 508 936 C494 966 506 992 534 992 H596 C624 992 628 960 612 938 C608 840 616 720 602 620Z" fill="url(#gLeg)" stroke="#8f5320" stroke-width="6"/><g id="legRFur"></g><ellipse cx="564" cy="960" rx="46" ry="27" fill="#eebb78"/><path d="M550 962 v24 M580 962 v24" stroke="#8a4d1c" stroke-width="5" stroke-linecap="round"/></g>
+    </g>
+    <g id="collar">
+      <path d="M388 490 Q500 566 612 490 L620 528 Q500 606 380 528Z" fill="#7fb9bf"/><path d="M382 519 Q500 596 618 519 L620 528 Q500 606 380 528Z" fill="#5f9aa1"/>
+      <path d="M386 508 Q500 583 614 508" fill="none" stroke="#e3f3f3" stroke-width="3" stroke-dasharray="10 7"/>
+      <g id="tag"><circle cx="500" cy="592" r="13" fill="none" stroke="#d5dadd" stroke-width="5"/><circle cx="500" cy="648" r="19" fill="#e05a38"/>
+        <path d="M468 606 a14 14 0 0 1 17 6 h30 a14 14 0 1 1 17 17 a14 14 0 1 1 -17 17 h-30 a14 14 0 1 1 -17 -17 a14 14 0 0 1 0 -23Z" fill="#2f4470" stroke="#8496bd" stroke-width="2"/>
+        <text x="500" y="636" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#eef4f8">LOKI</text></g>
+    </g>
+
+    <g id="head">
+      <g id="earL"><path id="earLShape" d="M420 154 C396 122 362 112 340 134 C318 164 302 200 296 238 C330 250 368 240 394 214 L424 200Z" fill="#d08d49"/>
+        <path d="M416 152 C392 148 374 172 364 232 Q382 226 394 214 L424 200Z" fill="#7a431d"/><g id="earLFur"></g></g>
+      <g id="earR"><path id="earRShape" d="M580 154 C604 122 638 112 660 134 C682 164 698 200 704 238 C670 250 632 240 606 214 L576 200Z" fill="#d08d49"/>
+        <path d="M584 152 C608 148 626 172 636 232 Q618 226 606 214 L576 200Z" fill="#7a431d"/><g id="earRFur"></g></g>
+
+      <g id="jaw">
+        <g id="beardBack"></g>
+        <path id="chin" d="M418 372 C416 432 444 474 500 480 C556 474 584 432 582 372Z" fill="#cf8a3f"/>
+        <path d="M440 372 C440 428 462 456 500 456 C538 456 560 428 560 372Z" fill="#1c1012"/>
+        <path d="M466 456 C460 420 480 408 500 414 C520 408 540 420 534 456 Q500 462 466 456Z" fill="#c9626b"/>
+        <path d="M500 418 V450" stroke="#a94a55" stroke-width="3"/>
+        <path d="M456 436 q5 -13 10 0 q6 -12 12 2 q6 -12 11 1 q6 -12 11 0 q6 -12 11 0 q6 -12 11 -1 q6 -12 12 -2 q5 -13 10 0 L530 456 H470Z" fill="#f4efe0"/>
+        <path d="M450 434 C458 456 476 464 500 464 C524 464 542 456 550 434" fill="none" stroke="#2a1c1a" stroke-width="7" stroke-linecap="round"/>
+        <g id="beard"></g>
+      </g>
+
+      <path id="face" d="M404 176 C408 132 446 120 500 120 C554 120 592 132 596 176 C602 226 594 270 604 318 C622 356 622 402 590 424 C560 438 528 434 500 418 C472 434 440 438 410 424 C378 402 378 356 396 318 C406 270 398 226 404 176Z" fill="url(#gFace)"/>
+      <path d="M476 214 Q500 188 524 214 L536 300 H464Z" fill="#f2c88f" opacity=".55"/>
+      <g id="faceFur"></g>
+      <g id="eyeL" transform="translate(446 237)">
+          <circle r="29" fill="#a8622a" opacity=".55"/><circle r="24" fill="#160d09"/><circle class="white" r="22" fill="#fffaf0" opacity="0"/>
+          <g class="iris"><circle r="17" fill="#5a2f14"/><circle r="17" fill="none" stroke="#2c1508" stroke-width="3"/><circle r="10.5" fill="#090605"/><circle cx="6" cy="-7" r="5.5" fill="#fff"/><circle cx="-6" cy="6" r="2.4" fill="#d9c6b4"/></g>
+          <g clip-path="url(#cEye)"><rect class="lid" x="-26" y="-26" width="52" height="52" fill="#cf8c47" transform="translate(0 -54)"/></g></g>
+      <g id="eyeR" transform="translate(554 237)">
+          <circle r="29" fill="#a8622a" opacity=".55"/><circle r="24" fill="#160d09"/><circle class="white" r="22" fill="#fffaf0" opacity="0"/>
+          <g class="iris"><circle r="17" fill="#5a2f14"/><circle r="17" fill="none" stroke="#2c1508" stroke-width="3"/><circle r="10.5" fill="#090605"/><circle cx="6" cy="-7" r="5.5" fill="#fff"/><circle cx="-6" cy="6" r="2.4" fill="#d9c6b4"/></g>
+          <g clip-path="url(#cEye)"><rect class="lid" x="-26" y="-26" width="52" height="52" fill="#cf8c47" transform="translate(0 -54)"/></g></g>
+      <g id="browShapes" fill="#b06a2c"><path d="M410 204 Q424 178 450 184 Q472 190 482 206 Q450 196 410 204Z"/><path d="M590 204 Q576 178 550 184 Q528 190 518 206 Q550 196 590 204Z"/></g>
+      <g id="topknot"></g>
+      <path d="M500 366 V408 M500 408 Q478 424 452 416 M500 408 Q522 424 548 416" fill="none" stroke="#6b3514" stroke-width="6" stroke-linecap="round"/>
+      <g id="moustache"></g>
+      <g id="nose" class="poke" data-poke="nose" role="button" tabindex="0" aria-label="Boop Loki's nose">
+        <path d="M452 326 C452 298 474 288 500 288 C526 288 548 298 548 326 C548 352 524 374 500 374 C476 374 452 352 452 326Z" fill="url(#gNose)"/>
+        <g fill="#050506"><path d="M464 336 C466 322 488 324 488 340 C486 352 474 354 464 336Z"/><path d="M536 336 C534 322 512 324 512 340 C514 352 526 354 536 336Z"/></g>
+        <path d="M500 344 V372" stroke="#050506" stroke-width="3"/>
+        <ellipse cx="486" cy="302" rx="17" ry="6" fill="#aeb4bd" opacity=".6" transform="rotate(-10 486 302)"/>
+      </g>
+<ellipse id="mouthSpot" cx="500" cy="430" rx="68" ry="50" fill="none" pointer-events="none"/>
+    </g>
+
+    <!-- Front leg that lifts the phone to his ear -->
+    <g id="phoneArm" aria-hidden="true">
+      <path id="armShape" d="M530 610 C560 710 690 730 730 640 C750 560 738 450 728 396 C716 362 662 366 664 400 C672 480 676 540 656 584 C640 606 616 590 598 570Z" fill="#dc9a50"/><g id="armFur"></g>
+      <path transform="translate(676 284) rotate(-78)" d="M-84 -16 q0 -20 22 -20 h22 q14 0 16 16 h48 q2 -16 16 -16 h22 q22 0 22 20 v14 q0 10 -12 10 h-34 q-10 0 -12 -10 h-52 q-2 10 -12 10 h-34 q-12 0 -12 -10Z" fill="#23262d"/>
+      <ellipse cx="694" cy="382" rx="37" ry="29" fill="#e8b06a"/><path d="M682 370 v22 M702 370 v22" stroke="#8a4d1c" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g transform="translate(74 432) scale(.82)"><g id="cucumber" class="poke" data-poke="cucumber" role="button" tabindex="0" aria-label="Squeak the cucumber toy">
+    <ellipse cx="258" cy="750" rx="92" ry="7" fill="#3d210d" opacity=".4"/>
+    <g id="cukeBody"><path d="M166 724 C166 692 196 690 222 696 C250 702 276 698 306 688 C338 680 352 696 350 718 C348 742 318 750 260 750 C204 752 168 750 166 724Z" fill="url(#gCuke)"/>
+      <g fill="#a5e284"><ellipse cx="200" cy="708" rx="7" ry="4"/><ellipse cx="236" cy="712" rx="6" ry="4"/><ellipse cx="272" cy="706" rx="7" ry="4"/><ellipse cx="312" cy="700" rx="7" ry="4"/></g>
+      <g fill="#3f8f36"><ellipse cx="218" cy="730" rx="6" ry="4"/><ellipse cx="256" cy="732" rx="7" ry="4"/><ellipse cx="296" cy="726" rx="6" ry="4"/><ellipse cx="328" cy="720" rx="6" ry="4"/></g></g>
+  </g>
+
+  </g>
+  <g transform="translate(150 460) scale(.8)"><g id="phone" class="poke" data-poke="phone" role="button" tabindex="0" aria-label="Call Loki on the phone">
+    <ellipse cx="748" cy="750" rx="78" ry="7" fill="#3d210d" opacity=".4"/>
+    <path d="M700 690 H796 L820 742 Q822 750 812 750 H684 Q674 750 676 742Z" fill="#343943"/>
+    <circle cx="748" cy="720" r="23" fill="#e9e4d6"/><circle cx="748" cy="720" r="8" fill="#a92a41"/>
+    <g fill="#343943"><circle cx="748" cy="704" r="3"/><circle cx="762" cy="711" r="3"/><circle cx="764" cy="726" r="3"/><circle cx="732" cy="726" r="3"/><circle cx="734" cy="711" r="3"/><circle cx="748" cy="736" r="3"/></g>
+    <path id="handset" transform="translate(748 690)" d="M-84 -16 q0 -20 22 -20 h22 q14 0 16 16 h48 q2 -16 16 -16 h22 q22 0 22 20 v14 q0 10 -12 10 h-34 q-10 0 -12 -10 h-52 q-2 10 -12 10 h-34 q-12 0 -12 -10Z" fill="#23262d"/>
+  </g>
+</g>
+</svg>
+</main>
+
+<form id="talk" autocomplete="off">
+  <div class="row">
+    <label class="sr-only" for="line">What should Loki say?</label>
+    <input id="line" type="text" maxlength="300" placeholder="Type something" autofocus>
+    <button class="say" type="submit">Say it</button>
+  </div>
+  <div class="row">
+    <button id="treatButton" class="treat" type="button" aria-label="Treat. Drag it to Loki's mouth, or press Enter to feed him."><svg viewBox="-48 -24 96 48" aria-hidden="true"><path d="M-20 -7 C-22 -20 -42 -18 -38 -4 C-48 2 -40 18 -29 14 C-24 13 -21 10 -20 7 H20 C21 10 24 13 29 14 C40 18 48 2 38 -4 C42 -18 22 -20 20 -7Z"/></svg>Treat</button>
+    <label class="sr-only" for="voice">Loki's voice</label>
+    <select id="voice">
+      <option value="classic">Classic</option>
+      <option value="gent">Gentleman</option>
+      <option value="growly">Growler</option>
+      <option value="grandpa">Old timer</option>
+      <option value="goodboy">Good boy</option>
+    </select>
+  </div>
+</form>
+<div id="treat" aria-hidden="true"><svg viewBox="-48 -24 96 48"><path d="M-20 -7 C-22 -20 -42 -18 -38 -4 C-48 2 -40 18 -29 14 C-24 13 -21 10 -20 7 H20 C21 10 24 13 29 14 C40 18 48 2 38 -4 C42 -18 22 -20 20 -7Z"/><g><circle cx="-10" cy="-1" r="2"/><circle cx="2" cy="2" r="2"/><circle cx="13" cy="-2" r="2"/></g></svg></div>
+<script src="loki.js"></script>
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
